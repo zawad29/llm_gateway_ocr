@@ -41,4 +41,10 @@ def validate_client_schema(schema_str: str) -> dict:
                 f"Property '{name}' has invalid type '{prop['type']}'. Allowed: {sorted(ALLOWED_TYPES)}.",
             )
 
+        if "description" in prop and not isinstance(prop["description"], str):
+            _raise(
+                "SCHEMA_INVALID_DESCRIPTION",
+                f"Property '{name}' has a non-string 'description'.",
+            )
+
     return schema

@@ -1,6 +1,5 @@
 import json
 import logging
-import math
 import re
 import time
 
@@ -13,14 +12,16 @@ from app.services.image_utils import preprocess, pil_to_base64
 
 logger = logging.getLogger("gateway")
 
-SYSTEM_PROMPT = """You are a precise document data extraction engine.
-Extract information exactly as it appears in the document image.
-The OCR text may have fields out of order, noise, or missing characters. 
-Do not correct spelling, transliterate, or infer missing data.
-CRITICAL: Copy each field value EXACTLY as it appears in the OCR text, character for character. 
-If a value appears in Bengali script (অ-৿) in the OCR text, the output MUST remain in Bengali script.
-Use an empty string for any field that is not present in the OCR text. 
-Return ONLY a valid JSON object. No explanation, no markdown, no code fences."""
+SYSTEM_PROMPT = """You extract structured data from document images. Documents vary widely (IDs, certificates, forms, receipts, etc.) and may be printed or handwritten. Supported scripts: Bengali (অ-৿) and English.
+
+Rules:
+- The user provides a JSON schema. Return a JSON object with exactly those keys — no more, no fewer.
+- Locate each field in the image by its semantic meaning, not its position. Field order on the document does not matter.
+- Copy values verbatim, character for character. Do NOT correct spelling, grammar, casing, or formatting. Misspellings in the document must appear misspelled in the output.
+- Do NOT translate or transliterate. Bengali stays in Bengali script; English stays in English.
+- Do NOT infer, guess, or fill in missing data. If a field is not visibly present, return an empty string for it.
+- For handwritten text, transcribe the closest legible reading; if illegible, return an empty string.
+- Output ONLY the raw JSON object — no markdown, no code fences, no commentary."""
 
 
 class OcrService:
@@ -41,11 +42,7 @@ class OcrService:
         image_b64 = pil_to_base64(processed_image)
         schema_json = json.dumps(target_schema, ensure_ascii=False, indent=2)
 
-        user_prompt = (
-            f"Extract data from the document image above.\n\n"
-            f"Return a JSON object matching this exact schema:\n{schema_json}\n\n"
-            f"Return only the raw JSON object."
-        )
+        user_prompt = f"Extract these fields from the image:\n{schema_json}"
 
         messages = [
             {"role": "system", "content": SYSTEM_PROMPT},
@@ -70,6 +67,9 @@ class OcrService:
             temperature=settings.LLM_TEMPERATURE,
             max_tokens=settings.LLM_MAX_TOKENS,
             response_format={"type": "json_object"},
+            seed=42,
+            reasoning_effort="low",
+            extra_body={"chat_template_kwargs": {"enable_thinking": False}},
         )
         llm_ms = round((time.perf_counter() - t0) * 1000, 1)
 
@@ -87,8 +87,6 @@ class OcrService:
             match = re.search(r"\{.*\}", raw_output, re.DOTALL)
             extracted = json.loads(match.group(0)) if match else {}
 
-        confidence = self._compute_confidence(response)
-
         total_ms = round((time.perf_counter() - t_total) * 1000, 1)
 
         metadata = {
@@ -101,23 +99,4 @@ class OcrService:
             "completion_tokens": completion_tokens,
         }
 
-        return (
-            OcrData(
-                extracted_fields=extracted,
-                confidence_score=confidence,
-            ),
-            metadata,
-        )
-
-    @staticmethod
-    def _compute_confidence(response) -> float:
-        try:
-            logprobs = response.choices[0].logprobs
-            if not logprobs or not logprobs.content:
-                return 0.0
-            scores = [t.logprob for t in logprobs.content if t.logprob is not None]
-            if not scores:
-                return 0.0
-            return round(math.exp(sum(scores) / len(scores)), 4)
-        except Exception:
-            return 0.0
+        return OcrData(extracted_fields=extracted), metadata

@@ -9,4 +9,3 @@ class OcrRequest(BaseModel):
 
 class OcrData(BaseModel):
     extracted_fields: dict[str, Any]
-    confidence_score: float
