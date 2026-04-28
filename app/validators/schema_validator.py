@@ -2,7 +2,7 @@ import json
 from fastapi import HTTPException
 
 ALLOWED_TYPES = {"string", "number", "integer", "boolean", "null"}
-MAX_PROPERTIES = 15
+MAX_PROPERTIES = 30
 
 
 def _raise(code: str, message: str) -> None:

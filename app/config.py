@@ -9,6 +9,8 @@ class Settings(BaseSettings):
     LLM_MAX_TOKENS: int = 1024
     LLM_TIMEOUT_SECONDS: int = 120
 
+    DOCUMENT_SCHEMAS_PATH: str = "app/document_schemas.json"
+
     HOST: str = "127.0.0.1"
     PORT: int = 8001
     LOG_LEVEL: str = "INFO"

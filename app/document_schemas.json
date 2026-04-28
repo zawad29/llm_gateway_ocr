@@ -1,0 +1,34 @@
+{
+  "nid": {
+    "type": "object",
+    "properties": {
+      "name_en":    {"type": "string"},
+      "name_bn":    {"type": "string"},
+      "father":     {"type": "string"},
+      "mother":     {"type": "string"},
+      "dob":        {"type": "string"},
+      "nid_number": {"type": "string"}
+    }
+  },
+  "edu_certificate": {
+    "type": "object",
+    "properties": {
+      "board_name":          {"type": "string", "description": "Full issuing board header line, e.g. 'BOARD OF INTERMEDIATE AND SECONDARY EDUCATION, CHITTAGONG, BANGLADESH'."},
+      "certificate_type":    {"type": "string", "description": "Exam name only, with the year stripped. E.g. 'SECONDARY SCHOOL CERTIFICATE EXAMINATION' (not '... - 2005')."},
+      "year":                {"type": "string", "description": "Four-digit year of the exam, e.g. '2005'. Year only, no month."},
+      "serial_no":           {"type": "string", "description": "'Serial No.' value printed near the top-left, including any letter prefix, e.g. 'CGB 5023716'."},
+      "certificate_sl_no":   {"type": "string", "description": "'Certificate Sl. No.' — a separate identifier from serial_no, usually all-digits, e.g. '05034468'."},
+      "registration_no":     {"type": "string", "description": "'Registration No.' value, often containing a slash and an academic-year range, e.g. '372736/2003-2004'."},
+      "candidate_name":      {"type": "string", "description": "Name of the certificate holder ('This is to certify that ...')."},
+      "father_name":         {"type": "string"},
+      "mother_name":         {"type": "string"},
+      "institution":         {"type": "string", "description": "School / college name, the value after 'of', e.g. 'Ramgarh Girls\\' High School'."},
+      "roll_center":         {"type": "string", "description": "Exam center / location printed after 'bearing Roll', before the roll number column. E.g. 'Ramgarh'."},
+      "roll_no":             {"type": "string", "description": "Roll number printed after 'No.', a numeric string e.g. '112267'."},
+      "group":               {"type": "string", "description": "Academic group/stream, e.g. 'Science', 'Humanities', 'Business Studies'."},
+      "gpa":                 {"type": "string", "description": "Numeric G.P.A. value only, e.g. '4.44'. Do not include the scale."},
+      "gpa_scale":           {"type": "string", "description": "Denominator of the GPA scale, taken from 'in the scale of X', e.g. '5.00'."},
+      "date_of_birth":       {"type": "string", "description": "Date of birth as printed. On these certificates it is usually spelled out in words (e.g. 'Thirteenth November Nineteen Hundred And Eighty Eight'). Copy verbatim — do not normalize to digits."}
+    }
+  }
+}
