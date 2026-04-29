@@ -79,11 +79,11 @@ def preprocess(image: Image.Image) -> tuple[Image.Image, str]:
     b64 = "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
 
     # Save preprocessed image TODO:remove
-    UPLOAD_DIR = os.path.join(os.path.dirname(__file__), "uploads")
-    os.makedirs(UPLOAD_DIR, exist_ok=True)
-    unique_name = f"{uuid.uuid4().hex}.png"
-    preprocessed_path = os.path.join(UPLOAD_DIR, unique_name)
-    cv2.imwrite(preprocessed_path, result_rgb)
+    # UPLOAD_DIR = os.path.join(os.path.dirname(__file__), "uploads")
+    # os.makedirs(UPLOAD_DIR, exist_ok=True)
+    # unique_name = f"{uuid.uuid4().hex}.png"
+    # preprocessed_path = os.path.join(UPLOAD_DIR, unique_name)
+    # cv2.imwrite(preprocessed_path, result_rgb)
 
     return result_pil, b64
 
