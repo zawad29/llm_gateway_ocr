@@ -85,7 +85,16 @@ class OcrService:
             extracted = json.loads(raw_output)
         except json.JSONDecodeError:
             match = re.search(r"\{.*\}", raw_output, re.DOTALL)
-            extracted = json.loads(match.group(0)) if match else {}
+            if match:
+                try:
+                    extracted = json.loads(match.group(0))
+                except json.JSONDecodeError:
+                    extracted = {}
+            else:
+                try:
+                    extracted = json.loads("{" + raw_output + "}")
+                except json.JSONDecodeError:
+                    extracted = {}
 
         total_ms = round((time.perf_counter() - t_total) * 1000, 1)
 
